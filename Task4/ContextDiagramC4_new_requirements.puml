@@ -1,0 +1,20 @@
+@startuml
+!includeurl https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+
+Person(customer, "Клиент", "Запрашивает актуальную ставку")
+
+System_Boundary(bankingSystem, "Банк", "Основная банковская система") {
+    System(ccSystem, "Внутренний кол-центр", "Обрабатывает обращения клиентов и интегрируется с банком через API")
+    System(rateService, "Rate Service", "Сервис расчёта ставок. Получает данные из Excel (MVP) и отправляет ставки в партнерский кол-центр")
+    System(excel, "Excel", "Существующая система расчёта ставок (источник данных для MVP)")
+}
+
+System_Ext(partnerCC, "Партнёрский кол-центр", "Внешний контакт-центр, получает актуальные ставки только в виде файла")
+
+Rel(customer, ccSystem, "Обращается за актуальной ставкой")
+Rel(customer, partnerCC, "Обращается за актуальной ставкой")
+Rel(ccSystem, rateService, "Запрашивает актуальную ставку")
+Rel(rateService, excel, "Получает данные для расчёта ставки (MVP)")
+Rel(rateService, partnerCC, "Отправка актуальной ставки в виде файла")
+
+@enduml

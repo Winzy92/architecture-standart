@@ -1,0 +1,26 @@
+@startuml
+!includeurl https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+Person(customer, "Клиент", "Запрашивает актуальную ставку")
+
+System_Boundary(banking, "Банк") {
+
+  Container(apiGateway, "API Gateway", "REST API / Auth", "Единая точка входа: аутентификация, валидация, маршрутизация; шифрует/логирует трафик; защищает АБС от прямой нагрузки.")
+  Container(rateService, "Rate Service", "Централизованный сервис расчёта ставок", "Единая точка получения актуальной ставки. На этапе MVP источник данных — Excel.")
+  Container(ccSystem, "Внутренний кол-центр", "Платформа для приёма звонков и создания обращений; интегрируется с Rate Service через API.")
+  ContainerDb(excel, "Excel", "Текущая ручная система расчёта ставок и обмена данными через email")
+  Container(ccUsersInterface, "СС Users Interface", "Web-интерфейс для операторов внутреннего кол-центра", "Отображение информации о текущей ставке")
+}
+
+Container(partnerCC, "Партнёрский кол-центр (внешний)", "Внешняя система", "Получает актуальные ставки только в виде файла")
+
+Rel(customer, ccSystem, "Обращается во внутренний кол-центр за актуальной ставкой")
+Rel(customer, partnerCC, "Обращается во внешний кол-центр за актуальной ставкой")
+
+Rel(ccUsersInterface, apiGateway, "GET получение актуальной ставки", "REST/HTTPS")
+Rel(apiGateway, rateService, "Запрос актуальной ставки", "REST/HTTPS")
+
+Rel(rateService, excel, "Получение данных об актуальной ставке (MVP)")
+Rel(rateService, partnerCC, "Отправка актуальной ставки в виде файла")
+
+@enduml
