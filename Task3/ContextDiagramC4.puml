@@ -1,0 +1,40 @@
+@startuml
+!includeurl https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+
+Person(customer, "Клиент", "Подаёт заявки на депозиты через сайт и интернет-банк, получает уведомления")
+Person(callcenter_operator, "Оператор кол-центра", "Обрабатывает заявки с сайта")
+Person(backoffice_deposits, "Бэк-офис депозитов", "Ручная обработка заявок и согласование ставок")
+Person(backoffice_credit, "Бэк-офис кредитов", "Предоставляет данные для специальных ставок")
+
+System_Boundary(banking, "Банк") {
+System(website, "Сайт банка", "Показывает депозиты, принимает заявки от новых клиентов")
+System(internetBank, "Интернет-банк", "Авторизованный канал, показывает персональные ставки, принимает заявки клиентов")
+System(abs, "АБС", "Основная система банка: ведёт счета, депозиты, договора")
+System(cc_system, "Система кол-центра", "Обрабатывает входящие заявки, отображает их операторам")
+System(appQueue, "Queue Service заявок", "Единый входящий шлюз заявок с сайта и интернет-банка")
+System(sms_gateway, "SMS-шлюз банка", "Отправляет уведомления клиентам")   
+}
+
+System_Ext(telecom, "Телеком-оператор", "Отправка SMS-клиентам")
+System_Ext(partner_cc, "Партнёрский кол-центр", "Внешняя компания", "Обработка части звонков (опционально)")
+System_Ext(email_channel, "Email", "Внешний канал", "Передача Excel-файлов между подразделениями")
+
+Rel(customer, website, "Просмотр депозитов, отправка заявки", "HTTPS/TLS")
+Rel(customer, internetBank, "Просмотр ставок, подача заявки", "HTTPS/TLS + SMS подтверждение")
+Rel(website, appQueue, "Передаёт заявки новых клиентов", "HTTPS/TLS")
+Rel(internetBank, appQueue, "Передаёт заявки действующих клиентов", "HTTPS/TLS")
+
+Rel(appQueue, cc_system, "Передаёт заявки новых клиентов")
+Rel(callcenter_operator, cc_system, "Обрабатывает заявки, звонит клиентам")
+
+Rel(appQueue, abs, "Передаёт заявки на обработку бэк-офисом")
+
+Rel(backoffice_deposits, abs, "Обрабатывает заявки, создаёт депозиты")
+Rel(backoffice_deposits, email_channel, "Получает Excel-файлы со ставками")
+
+Rel(backoffice_credit, email_channel, "Передаёт данные для спецставок")
+
+Rel(abs, sms_gateway, "Отправка статусов и уведомлений клиенту")
+Rel(sms_gateway, telecom, "Отправка SMS")
+
+@enduml
